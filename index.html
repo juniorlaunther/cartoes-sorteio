@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Cartões & Dado — Sorteio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0d0f14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <style>
+    :root{--bg:#0f1115;--panel:#171a21;--muted:#8a94a7;--accent:#5b9cff;--ok:#35c759;--danger:#ff4d4f;--radius:16px;--shadow:0 10px 30px rgba(0,0,0,.35);--pad:16px;--gap:12px}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;background:#0d0f14}
+    body{margin:0;font-family:ui-sans-serif,-apple-system,Segoe UI,Roboto,Arial;color:#e8edf7;background:linear-gradient(160deg,#0d0f14 0%,#121620 100%);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+    header{position:sticky;top:0;z-index:6;padding:calc(env(safe-area-inset-top) + 10px) var(--pad) 10px;background:rgba(13,15,20,.6);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .logo{width:32px;height:32px;border-radius:9px;background:radial-gradient(120% 120% at 0% 0%,#5b9cff 0%,#9b5bff 50%,#ff5bb8 100%);box-shadow:var(--shadow)}
+    h1{margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px;border-radius:999px;background:#121620;border:1px solid rgba(255,255,255,.12)}
+    .countDot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(53,199,89,.2)}
+    .tabs{position:sticky;top:56px;z-index:5;display:flex;gap:10px;padding:8px var(--pad);background:rgba(13,15,20,.65);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .tabBtn{flex:1;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:#171a21;color:#cbd6ea;font-weight:700}
+    .tabBtn.active{background:#232836;color:#fff;border-color:rgba(255,255,255,.22)}
+    .container{max-width:680px;margin:0 auto;padding:10px var(--pad) calc(110px + env(safe-area-inset-bottom))}
+    .panel{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);box-shadow:var(--shadow)}
+    h2.sectionTitle{margin:0;padding:12px var(--pad);font-size:14px;color:#cbd6ea;border-bottom:1px solid rgba(255,255,255,.06)}
+    .creator{padding:var(--pad);display:grid;gap:var(--gap)}
+    .creator form{display:grid;gap:var(--gap)}
+    .field{display:flex;flex-direction:column;gap:6px}
+    label{font-size:12px;color:#8a94a7}
+    input[type="color"]{width:100%;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:transparent}
+    input[type="text"]{height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0c0f15;color:#fff;padding:0 14px;outline:none;font-size:16px}
+    button{height:48px;border-radius:12px;border:0;background:#5b9cff;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(91,156,255,.25);transition:transform .06s ease,filter .1s ease;touch-action:manipulation}
+    button:active{transform:translateY(1px)}
+    .secondary{background:#232836;color:#e8edf7;border:1px solid rgba(255,255,255,.12);box-shadow:none}
+    .hint{font-size:12px;color:#8a94a7}
+    .grid{padding:var(--pad);display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap)}
+    @media (min-width:420px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media (min-width:640px){.grid{grid-template-columns:repeat(4,1fr)}}
+    .card{position:relative;border-radius:16px;height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;box-shadow:0 10px 20px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.06);user-select:none}
+    .card .text{color:#fff;font-weight:800;line-height:1.05;text-shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.35);font-size:clamp(14px,4vw,20px);word-break:break-word}
+    .del{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}
+    .stage{margin-top:12px;padding:var(--pad);display:grid}
+    .stageInner{width:100%;height:min(62vh,420px);height:min(62dvh,420px);border-radius:22px;border:1px dashed rgba(255,255,255,.14);display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.03),rgba(255,255,255,0))}
+    .placeholder{color:#8a94a7;font-size:14px;padding:0 10px;text-align:center}
+    .big-card{width:92%;height:82%;border-radius:22px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;box-shadow:0 15px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);transform:scale(.98);transition:transform .25s ease}
+    .big-card .text{font-size:clamp(20px,6vw,36px);font-weight:900;line-height:1.05;letter-spacing:.2px;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+    .big-card.pulse{animation:pulse .9s ease}
+    @keyframes pulse{0%{transform:scale(.98)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+    .diceWrap{padding:var(--pad);display:grid;gap:14px}
+    .diceStage{width:100%;height:min(58vh,380px);height:min(58dvh,380px);border-radius:22px;border:1px dashed rgba(255,255,255,.14);display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.03),rgba(255,255,255,0))}
+    .die{width:min(68vw,260px);height:min(68vw,260px);border-radius:20px;background:#202636;display:grid;place-items:center;box-shadow:0 15px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);font-weight:900;font-size:clamp(48px,18vw,120px);color:#fff;text-shadow:0 8px 22px rgba(0,0,0,.45);transform:translateZ(0)}
+    .die.roll{animation:shake .7s ease}
+    @keyframes shake{10%{transform:rotate(2deg) translate(2px,-2px)}20%{transform:rotate(-2deg) translate(-2px,2px)}30%{transform:rotate(2deg) translate(2px,2px)}40%{transform:rotate(-2deg) translate(-2px,-2px)}50%{transform:rotate(1deg) translate(1px,-1px)}60%{transform:rotate(-1deg) translate(-1px,1px)}100%{transform:none}}
+    .diceControls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    select{height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0c0f15;color:#fff;padding:0 12px;font-size:16px}
+    .log{font-size:12px;color:#8a94a7}
+    .chip{display:inline-block;padding:6px 8px;border-radius:999px;background:#121620;border:1px solid rgba(255,255,255,.12);margin-right:6px;margin-bottom:6px}
+    .toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:#cbd6ea}
+    .controlsBar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px calc(16px + env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 10px) calc(16px + env(safe-area-inset-left));background:rgba(18,22,32,.86);backdrop-filter:saturate(1.4) blur(10px);border-top:1px solid rgba(255,255,255,.08)}
+    .controlsBar .row{display:flex;gap:10px}
+    .controlsBar button{flex:1;height:48px}
+    .controlsBar .row + .row{margin-top:8px}
+    .success{background:#35c759}
+    #iosBanner{position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));background:#1c2230;border:1px solid rgba(255,255,255,.12);color:#e8edf7;border-radius:14px;padding:12px 14px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none;align-items:center;gap:10px;font-size:14px}
+    #iosBanner .close{margin-left:auto;background:transparent;border:0;color:#fff;font-size:18px;line-height:1;cursor:pointer}
+    #iosBanner small{display:block;color:#8a94a7;margin-top:4px}
+    :focus-visible{outline:2px solid rgba(91,156,255,.85);outline-offset:2px;border-radius:12px}
+    .hidden{display:none !important}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <h1>Cartões & Dado — Sorteio</h1>
+    </div>
+    <div class="pill" aria-live="polite"><span class="countDot"></span><span id="count">0 cartões</span></div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button id="tabCards" class="tabBtn active" role="tab" aria-selected="true" aria-controls="viewCards">Cartas</button>
+    <button id="tabDice" class="tabBtn" role="tab" aria-selected="false" aria-controls="viewDice">Dado</button>
+  </div>
+
+  <div id="iosBanner">
+    <div>📲 Instale este app</div>
+    <button class="close" aria-label="Fechar">×</button>
+    <small>No iPhone: toque <strong>Compartilhar</strong> → <strong>Adicionar à Tela de Início</strong>.</small>
+  </div>
+
+  <main class="container">
+    <section id="viewCards" role="tabpanel" aria-labelledby="tabCards">
+      <section class="panel creator" aria-labelledby="creatorTitle">
+        <h2 id="creatorTitle" class="sectionTitle">Criar novo cartão</h2>
+        <form id="cardForm" autocomplete="off">
+          <div class="field">
+            <label for="color">Cor do cartão</label>
+            <input id="color" type="color" value="#5b9cff" aria-label="Escolher cor do cartão" />
+          </div>
+          <div class="field">
+            <label for="text">Texto (aparece em branco no centro)</label>
+            <input id="text" type="text" placeholder="Ex.: Hoje é o seu dia!" maxlength="80" />
+          </div>
+          <button type="submit" title="Adicionar cartão">Adicionar cartão</button>
+        </form>
+        <p class="hint">Dica: evite fundos muito claros para melhor leitura do texto branco.</p>
+      </section>
+
+      <section class="panel" style="margin-top:12px" aria-labelledby="listTitle">
+        <h2 id="listTitle" class="sectionTitle">Seus cartões</h2>
+        <div id="grid" class="grid" aria-live="polite" aria-busy="false"></div>
+      </section>
+
+      <section class="stage" aria-labelledby="stageTitle">
+        <h2 id="stageTitle" class="sectionTitle" style="position:absolute;left:-9999px;top:-9999px">Área de Sorteio</h2>
+        <div class="stageInner" id="stageInner" role="region" aria-label="Área de sorteio">
+          <div class="placeholder" id="placeholder">Adicione cartões e toque em <strong>Embaralhar & Sortear</strong> 🎲</div>
+        </div>
+      </section>
+    </section>
+
+    <section id="viewDice" class="hidden" role="tabpanel" aria-labelledby="tabDice">
+      <section class="panel diceWrap" aria-labelledby="diceTitle">
+        <h2 id="diceTitle" class="sectionTitle">Dado virtual</h2>
+        <div class="diceStage"><div id="die" class="die" aria-live="polite" aria-atomic="true">6</div></div>
+        <div class="diceControls">
+          <select id="dieType" aria-label="Tipo de dado">
+            <option value="4">D4</option>
+            <option value="6" selected>D6</option>
+            <option value="8">D8</option>
+            <option value="10">D10</option>
+            <option value="12">D12</option>
+            <option value="20">D20</option>
+          </select>
+          <button id="rollBtn" class="success">Rolar</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="shakeToggle"> Rolar ao chacoalhar</label>
+        <div id="rollLog" class="log" aria-live="polite"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="controlsBar" class="controlsBar">
+    <div class="row">
+      <button id="shuffleBtn" class="success" title="Embaralhar e sortear">Embaralhar & Sortear</button>
+      <button id="clearBtn" class="secondary" title="Apagar todos os cartões">Limpar</button>
+    </div>
+    <div class="row">
+      <button id="sampleBtn" class="secondary" title="Adicionar exemplos rápidos">Exemplos</button>
+      <button id="exportBtn" class="secondary" title="Exportar baralho em JSON">Exportar</button>
+      <button id="importBtn" class="secondary" title="Importar baralho de JSON">Importar</button>
+      <button id="installBtn" class="secondary" title="Instalar app" style="display:none">Instalar app</button>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js'); });
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; installBtn.style.display = 'block'; });
+    installBtn?.addEventListener('click', async () => { if(!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.style.display='none'; });
+
+    const isIos = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    const isInStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    const iosBanner = document.getElementById('iosBanner');
+    const iosClose = iosBanner.querySelector('.close');
+    const IOS_BANNER_KEY = 'iosBannerDismissed_v3';
+    function maybeShowIosBanner(){ if (isIos() && !isInStandalone() && !localStorage.getItem(IOS_BANNER_KEY)) iosBanner.style.display = 'flex'; }
+    iosClose.addEventListener('click', ()=>{ iosBanner.style.display='none'; localStorage.setItem(IOS_BANNER_KEY,'1'); });
+    window.addEventListener('load', maybeShowIosBanner);
+
+    const tabCards = document.getElementById('tabCards');
+    const tabDice  = document.getElementById('tabDice');
+    const viewCards = document.getElementById('viewCards');
+    const viewDice = document.getElementById('viewDice');
+    const controlsBar = document.getElementById('controlsBar');
+    function switchTab(tab){
+      if(tab === 'cards'){
+        tabCards.classList.add('active'); tabCards.setAttribute('aria-selected','true');
+        tabDice.classList.remove('active'); tabDice.setAttribute('aria-selected','false');
+        viewCards.classList.remove('hidden'); viewDice.classList.add('hidden');
+        controlsBar.classList.remove('hidden');
+      }else{
+        tabDice.classList.add('active'); tabDice.setAttribute('aria-selected','true');
+        tabCards.classList.remove('active'); tabCards.setAttribute('aria-selected','false');
+        viewDice.classList.remove('hidden'); viewCards.classList.add('hidden');
+        controlsBar.classList.add('hidden');
+      }
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    tabCards.addEventListener('click', ()=> switchTab('cards'));
+    tabDice.addEventListener('click', ()=> switchTab('dice'));
+
+    const STORAGE_KEY = "solidCardDeck_pwa_v3";
+    let cards = [];
+    const $ = (sel, root=document) => root.querySelector(sel);
+    function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); updateCount(); }
+    function load(){ try{ cards = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }catch{ cards=[]; } updateCount(); }
+    function updateCount(){
+      const c = cards.length;
+      document.getElementById('count').textContent = c + (c === 1 ? ' cartão' : ' cartões');
+      document.querySelector('.countDot').style.background = c ? '#35c759' : '#999';
+      document.getElementById('grid').setAttribute('aria-busy','false');
+    }
+    function escapeHTML(str){ return String(str).replace(/[&<>'"]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[c])); }
+    function cardTemplate(card){
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.style.background = card.color;
+      el.innerHTML = `<div class="del" role="button" title="Apagar cartão" aria-label="Apagar cartão">×</div>
+                      <div class="text">${escapeHTML(card.text || '')}</div>`;
+      el.querySelector('.del').addEventListener('click', () => removeCard(card.id));
+      return el;
+    }
+    function renderGrid(){
+      const grid = document.getElementById('grid'); grid.innerHTML = '';
+      if(!cards.length){
+        grid.innerHTML = `<div style="grid-column:1/-1;color:#8a94a7;padding:6px 2px">Nenhum cartão ainda. Crie o primeiro acima! ✨</div>`;
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      cards.forEach(c => frag.appendChild(cardTemplate(c)));
+      grid.appendChild(frag);
+    }
+    function renderStagePlaceholder(){
+      document.getElementById('stageInner').innerHTML = `<div class="placeholder">Adicione cartões e toque em <strong>Embaralhar & Sortear</strong> 🎲</div>`;
+    }
+    function showBigCard(card){
+      const stage = document.getElementById('stageInner'); stage.innerHTML = '';
+      const big = document.createElement('div');
+      big.className = 'big-card pulse';
+      big.style.background = card.color;
+      big.innerHTML = `<div class="text">${escapeHTML(card.text || '')}</div>`;
+      stage.appendChild(big);
+      setTimeout(()=> big.classList.remove('pulse'), 950);
+    }
+    function addCard(text, color){
+      const t = (text || '').trim(); if(!t){ toast('Digite um texto para o cartão.'); return; }
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+      cards.push({id, text:t, color: color || '#5b9cff'}); save(); renderGrid();
+    }
+    function removeCard(id){
+      cards = cards.filter(c => c.id !== id); save(); renderGrid();
+      if(cards.length === 0) renderStagePlaceholder();
+    }
+    function clearAll(){
+      if(!cards.length) return;
+      if(confirm('Apagar todos os cartões?')){ cards = []; save(); renderGrid(); renderStagePlaceholder(); }
+    }
+    function shuffleAndPick(){
+      if(cards.length === 0){ toast('Adicione pelo menos 1 cartão.'); return; }
+      const cycles = Math.max(18, Math.min(60, 10 + cards.length * 4));
+      let i = 0, lastIdx = -1;
+      const stage = document.getElementById('stageInner'); stage.innerHTML = '';
+      const temp = document.createElement('div');
+      temp.className = 'big-card'; temp.style.background = '#202636';
+      temp.innerHTML = `<div class="text" style="opacity:.7">Embaralhando…</div>`; stage.appendChild(temp);
+      const interval = setInterval(()=>{
+        let idx; do{ idx = Math.floor(Math.random() * cards.length); } while(cards.length>1 && idx === lastIdx);
+        lastIdx = idx; const c = cards[idx];
+        temp.style.background = c.color; temp.querySelector('.text').textContent = c.text;
+        i++; temp.style.transform = `scale(${0.98 + Math.random()*0.04})`;
+        if(i >= cycles){ clearInterval(interval); setTimeout(()=> showBigCard(cards[Math.floor(Math.random()*cards.length)]), 140); }
+      }, 90);
+    }
+    function toast(msg){
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.cssText = `position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 18px);
+        background: rgba(0,0,0,.78); color: #fff; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12);
+        z-index: 9999; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.35)`;
+      document.body.appendChild(t);
+      setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .4s'; }, 1800);
+      setTimeout(()=> t.remove(), 2300);
+    }
+    function exportDeck(){
+      if(!cards.length){ toast('Nada para exportar.'); return; }
+      const data = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cards, null, 2));
+      const a = document.createElement('a'); a.href = data; a.download = 'cartoes.json'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    function importDeck(){
+      const input = document.createElement('input'); input.type='file'; input.accept='application/json';
+      input.onchange = () => {
+        const file = input.files[0]; if(!file) return;
+        const reader = new FileReader();
+        reader.onload = (e)=>{
+          try{
+            const imported = JSON.parse(e.target.result);
+            if(!Array.isArray(imported)) throw new Error('formato inválido');
+            cards = imported.map(it => ({
+              id: (it.id || (Date.now()+Math.random()).toString(36)),
+              text: String(it.text||'').slice(0,80),
+              color: /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(it.color||'') ? it.color : '#5b9cff'
+            }));
+            save(); renderGrid(); renderStagePlaceholder(); toast('Baralho importado!');
+          }catch{ toast('Falha ao importar JSON.'); }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      load(); renderGrid(); if(!cards.length) renderStagePlaceholder();
+      document.getElementById('cardForm').addEventListener('submit', (e)=>{ e.preventDefault(); addCard(document.getElementById('text').value, document.getElementById('color').value); document.getElementById('text').value=''; document.getElementById('text').focus(); });
+      document.getElementById('shuffleBtn').addEventListener('click', shuffleAndPick);
+      document.getElementById('clearBtn').addEventListener('click', clearAll);
+      document.getElementById('sampleBtn').addEventListener('click', ()=>[
+        {text:'Hoje é o seu dia!', color:'#ff4d4f'},
+        {text:'Você vai arrasar!', color:'#5b9cff'},
+        {text:'Respira. Vai dar certo.', color:'#8b5cf6'},
+        {text:'Liga o modo foco 🔥', color:'#35c759'},
+        {text:'Beba água agora!', color:'#f59e0b'},
+      ].forEach(s => addCard(s.text, s.color)));
+      document.getElementById('exportBtn').addEventListener('click', exportDeck);
+      document.getElementById('importBtn').addEventListener('click', importDeck);
+      initDice();
+    });
+    function initDice(){
+      const die = document.getElementById('die');
+      const dieType = document.getElementById('dieType');
+      const rollBtn = document.getElementById('rollBtn');
+      const rollLog = document.getElementById('rollLog');
+      const shakeToggle = document.getElementById('shakeToggle');
+      function roll(){
+        const sides = parseInt(dieType.value, 10) || 6;
+        die.classList.remove('roll'); void die.offsetWidth;
+        die.classList.add('roll');
+        const value = 1 + Math.floor(Math.random() * sides);
+        die.textContent = value;
+        const chip = document.createElement('span');
+        chip.className = 'chip'; chip.textContent = `D${sides}: ${value}`;
+        rollLog.prepend(chip);
+        const max = 12; const items = rollLog.querySelectorAll('.chip');
+        if(items.length > max){ for(let i=max;i<items.length;i++) items[i].remove(); }
+      }
+      rollBtn.addEventListener('click', roll);
+      let motionEnabled = false; let lastShake = 0;
+      async function enableMotion(){
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          try { motionEnabled = (await DeviceMotionEvent.requestPermission()) === 'granted'; } catch(e){ motionEnabled = false; }
+        } else { motionEnabled = true; }
+        if(motionEnabled){ window.addEventListener('devicemotion', onMotion); }
+      }
+      function onMotion(e){
+        const acc = e.accelerationIncludingGravity || e.acceleration || {x:0,y:0,z:0};
+        const magnitude = Math.sqrt((acc.x||0)**2 + (acc.y||0)**2 + (acc.z||0)**2);
+        const now = Date.now();
+        if (magnitude > 22 && (now - lastShake) > 800) { lastShake = now; roll(); }
+      }
+      shakeToggle.addEventListener('change', async (ev)=>{
+        if(ev.target.checked){ await enableMotion(); if(!motionEnabled){ shakeToggle.checked=false; alert('Permissão de movimento não concedida.'); } }
+        else{ window.removeEventListener('devicemotion', onMotion); }
+      });
+    }
+  </script>
+</body>
+</html>
